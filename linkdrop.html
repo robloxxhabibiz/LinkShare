@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LinkDrop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #fff; font-family: 'Figtree', sans-serif; color: #111; min-height: 100vh; }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 28px;
+      border-bottom: 1.5px solid #f0f0f0;
+      background: #fff;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 36px; height: 36px; background: #111; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .logo-title { font-weight: 800; font-size: 16px; color: #111; letter-spacing: -0.3px; }
+    .logo-sub { font-size: 11px; color: #aaa; font-weight: 500; margin-top: 1px; }
+
+    .btn-add {
+      display: flex; align-items: center; gap: 7px;
+      background: #111; color: #fff;
+      border: none; cursor: pointer;
+      border-radius: 100px;
+      padding: 10px 22px;
+      font-family: 'Figtree', sans-serif;
+      font-size: 14px; font-weight: 700;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+      transition: background .15s, transform .12s, box-shadow .15s;
+    }
+    .btn-add:hover { background: #333; transform: scale(1.04); box-shadow: 0 4px 18px rgba(0,0,0,0.2); }
+    .btn-add:active { transform: scale(.97); }
+    .btn-add .plus { font-size: 20px; line-height: 1; margin-top: -1px; }
+
+    /* MAIN */
+    .main { max-width: 640px; margin: 0 auto; padding: 28px 20px; }
+
+    /* FORM */
+    .form-box {
+      background: #f9f9f9;
+      border: 1.5px solid #e8e8e8;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: none;
+      animation: slideDown .22s cubic-bezier(.34,1.2,.64,1);
+    }
+    .form-box.visible { display: block; }
+    @keyframes slideDown {
+      from { opacity:0; transform:translateY(-8px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .form-title { font-weight: 700; font-size: 15px; color: #111; margin-bottom: 14px; }
+    .input {
+      width: 100%;
+      border: 1.5px solid #e8e8e8;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: 'Figtree', sans-serif;
+      font-size: 14px; color: #111;
+      outline: none;
+      background: #fff;
+      transition: border-color .18s, box-shadow .18s;
+      margin-bottom: 10px;
+    }
+    .input:focus { border-color: #111; box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
+    .input::placeholder { color: #c0c0c0; }
+    .error-msg { font-size: 12px; color: #ef4444; font-weight: 600; margin-bottom: 10px; display: none; }
+    .error-msg.visible { display: block; }
+    .form-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .btn-save {
+      border: none; cursor: pointer;
+      background: #111; color: #fff;
+      border-radius: 100px;
+      padding: 10px 24px;
+      font-family: 'Figtree', sans-serif;
+      font-size: 14px; font-weight: 700;
+      transition: background .15s, transform .12s;
+    }
+    .btn-save:hover { background: #333; }
+    .btn-save:active { transform: scale(.97); }
+    .btn-cancel {
+      border: 1.5px solid #e0e0e0; cursor: pointer;
+      background: #fff; color: #666;
+      border-radius: 100px;
+      padding: 10px 20px;
+      font-family: 'Figtree', sans-serif;
+      font-size: 14px; font-weight: 600;
+      transition: background .15s, border-color .15s;
+    }
+    .btn-cancel:hover { background: #f5f5f5; border-color: #ccc; }
+
+    /* LIST HEADER */
+    .list-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .list-title { font-weight: 700; font-size: 14px; color: #111; }
+    .badge {
+      background: #f0f0f0; color: #888;
+      font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 100px;
+    }
+
+    /* EMPTY */
+    .empty {
+      text-align: center;
+      padding: 60px 24px;
+      border: 1.5px dashed #e8e8e8;
+      border-radius: 16px;
+      color: #bbb;
+    }
+    .empty-icon { font-size: 36px; margin-bottom: 10px; }
+    .empty-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .empty-sub { font-size: 12px; color: #ccc; }
+
+    /* LINK CARD */
+    .link-list { display: flex; flex-direction: column; gap: 8px; }
+    .link-card {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      background: #fff;
+      border: 1.5px solid #ebebeb;
+      border-radius: 14px;
+      transition: border-color .18s, box-shadow .18s, transform .15s;
+      animation: popIn .22s cubic-bezier(.34,1.56,.64,1);
+    }
+    .link-card:hover { border-color: #d0d0d0; box-shadow: 0 4px 18px rgba(0,0,0,0.06); transform: translateY(-1px); }
+    @keyframes popIn {
+      from { opacity:0; transform:translateY(10px) scale(.97); }
+      to   { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .link-favicon { width: 22px; height: 22px; border-radius: 5px; flex-shrink: 0; }
+    .link-info { flex: 1; min-width: 0; }
+    .link-label {
+      font-weight: 600; font-size: 14px; color: #111;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .link-domain {
+      font-size: 11px; color: #aaa; margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .link-actions { display: flex; gap: 2px; align-items: center; flex-shrink: 0; }
+    .icon-btn {
+      background: none; border: none; cursor: pointer;
+      padding: 7px; border-radius: 8px; color: #bbb;
+      display: flex; align-items: center; justify-content: center;
+      transition: color .15s, background .15s;
+      text-decoration: none;
+    }
+    .icon-btn:hover { color: #555; background: #f2f2f2; }
+    .icon-btn.danger:hover { color: #ef4444; background: #fef2f2; }
+    .copy-ok {
+      font-size: 11px; font-weight: 700; color: #22c55e;
+      padding: 5px 10px; border-radius: 8px; background: #f0fdf4;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon">🔗</div>
+      <div>
+        <div class="logo-title">LinkDrop</div>
+        <div class="logo-sub">Simpan & bagikan link</div>
+      </div>
+    </div>
+    <button class="btn-add" onclick="openForm()">
+      <span class="plus">+</span> Tambah Link
+    </button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- FORM -->
+    <div class="form-box" id="formBox">
+      <div class="form-title">🔗 Link baru</div>
+      <input class="input" type="url" id="inputUrl" placeholder="https://contoh.com" onkeydown="handleKey(event)"/>
+      <input class="input" type="text" id="inputLabel" placeholder="Label / Nama link (opsional)" onkeydown="handleKey(event)"/>
+      <div class="error-msg" id="errorMsg"></div>
+      <div class="form-actions">
+        <button class="btn-save" onclick="addLink()">Simpan</button>
+        <button class="btn-cancel" onclick="closeForm()">Batal</button>
+      </div>
+    </div>
+
+    <!-- LIST HEADER -->
+    <div class="list-header">
+      <span class="list-title">Semua Link</span>
+      <span class="badge" id="badge">0</span>
+    </div>
+
+    <!-- EMPTY -->
+    <div class="empty" id="emptyState">
+      <div class="empty-icon">🔗</div>
+      <div class="empty-title">Belum ada link</div>
+      <div class="empty-sub">Tekan <strong>+ Tambah Link</strong> di atas untuk mulai</div>
+    </div>
+
+    <!-- LINK LIST -->
+    <div class="link-list" id="linkList"></div>
+
+  </div>
+
+  <script>
+    let links = JSON.parse(localStorage.getItem("linkdrop") || "[]");
+
+    function render() {
+      const list = document.getElementById("linkList");
+      const empty = document.getElementById("emptyState");
+      const badge = document.getElementById("badge");
+
+      badge.textContent = links.length;
+      empty.style.display = links.length === 0 ? "block" : "none";
+      list.innerHTML = "";
+
+      links.forEach(link => {
+        const card = document.createElement("div");
+        card.className = "link-card";
+        card.id = "card-" + link.id;
+
+        const domain = (() => { try { return new URL(link.url).hostname.replace("www.", ""); } catch { return link.url; } })();
+        const favicon = (() => { try { return `https://www.google.com/s2/favicons?domain=${new URL(link.url).origin}&sz=32`; } catch { return ""; } })();
+
+        card.innerHTML = `
+          <img class="link-favicon" src="${favicon}" alt="" onerror="this.style.display='none'"/>
+          <div class="link-info">
+            <div class="link-label">${escHtml(link.label)}</div>
+            <div class="link-domain">${escHtml(domain)} · ${link.date}</div>
+          </div>
+          <div class="link-actions" id="actions-${link.id}">
+            <button class="icon-btn" onclick="copyUrl(${link.id}, '${escAttr(link.url)}')" title="Copy URL">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </button>
+            <a class="icon-btn" href="${escAttr(link.url)}" target="_blank" rel="noopener noreferrer" title="Buka link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+            </a>
+            <button class="icon-btn danger" onclick="deleteLink(${link.id})" title="Hapus">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+                <path d="M9 6V4h6v2"/>
+              </svg>
+            </button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function saveAndRender() {
+      localStorage.setItem("linkdrop", JSON.stringify(links));
+      render();
+    }
+
+    function openForm() {
+      document.getElementById("formBox").classList.add("visible");
+      document.getElementById("inputUrl").focus();
+    }
+
+    function closeForm() {
+      document.getElementById("formBox").classList.remove("visible");
+      document.getElementById("inputUrl").value = "";
+      document.getElementById("inputLabel").value = "";
+      hideError();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("errorMsg");
+      el.textContent = "⚠️ " + msg;
+      el.classList.add("visible");
+    }
+
+    function hideError() {
+      document.getElementById("errorMsg").classList.remove("visible");
+    }
+
+    function handleKey(e) { if (e.key === "Enter") addLink(); }
+
+    function addLink() {
+      const rawUrl = document.getElementById("inputUrl").value.trim();
+      const rawLabel = document.getElementById("inputLabel").value.trim();
+      if (!rawUrl) { showError("URL tidak boleh kosong!"); return; }
+
+      let clean;
+      try {
+        clean = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl;
+        new URL(clean);
+      } catch {
+        showError("URL tidak valid, cek lagi ya!"); return;
+      }
+
+      hideError();
+      const newLink = {
+        id: Date.now(),
+        url: clean,
+        label: rawLabel || clean,
+        date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short" }),
+      };
+      links.unshift(newLink);
+      saveAndRender();
+      closeForm();
+    }
+
+    function deleteLink(id) {
+      links = links.filter(l => l.id !== id);
+      saveAndRender();
+    }
+
+    function copyUrl(id, url) {
+      navigator.clipboard.writeText(url).catch(() => {});
+      const actions = document.getElementById("actions-" + id);
+      const original = actions.innerHTML;
+      actions.innerHTML = `<span class="copy-ok">✓ Tersalin!</span>`;
+      setTimeout(() => { actions.innerHTML = original; }, 1800);
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    function escAttr(str) {
+      return String(str).replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
